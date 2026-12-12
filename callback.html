@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>OAuth Callback</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+  label { font-weight: 600; display: block; margin-top: 1rem; }
+  textarea, input { width: 100%; box-sizing: border-box; font-family: monospace; font-size: 0.95rem; padding: 0.5rem; }
+  button { margin: 0.5rem 0.5rem 0 0; padding: 0.5rem 1rem; cursor: pointer; }
+  .muted { color: #666; }
+</style>
+</head>
+<body>
+<h1>OAuth Callback</h1>
+<p id="status" class="muted">Reading the callback parameters&hellip;</p>
+
+<label for="url">Full callback URL</label>
+<textarea id="url" rows="3" readonly></textarea>
+
+<label for="code">code</label>
+<input id="code" readonly>
+
+<label for="state">state</label>
+<input id="state" readonly>
+
+<p>
+  <button id="copyUrl" type="button">Copy full URL</button>
+  <button id="copyCode" type="button">Copy code</button>
+</p>
+<p id="copied" class="muted" aria-live="polite"></p>
+
+<script>
+  (function () {
+    var params = new URLSearchParams(window.location.search);
+    var code = params.get("code") || "";
+    var state = params.get("state") || "";
+    var error = params.get("error");
+    document.getElementById("url").value = window.location.href;
+    document.getElementById("code").value = code;
+    document.getElementById("state").value = state;
+    var status = document.getElementById("status");
+    if (error) {
+      status.textContent = "The sign-in returned an error: " + error + (params.get("error_description") ? " (" + params.get("error_description") + ")" : "");
+    } else if (code) {
+      status.textContent = "Copy the full URL or the code below and paste it back into the chat.";
+    } else {
+      status.textContent = "No code found in this URL. This page shows the code and state after you are redirected here from sign-in.";
+    }
+    function copy(text, label) {
+      var done = function () { document.getElementById("copied").textContent = label + " copied."; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, fallback);
+      } else { fallback(); }
+      function fallback() {
+        var t = document.createElement("textarea");
+        t.value = text; document.body.appendChild(t); t.select();
+        try { document.execCommand("copy"); done(); } catch (e) { document.getElementById("copied").textContent = "Copy failed, please select and copy manually."; }
+        document.body.removeChild(t);
+      }
+    }
+    document.getElementById("copyUrl").onclick = function () { copy(window.location.href, "Full URL"); };
+    document.getElementById("copyCode").onclick = function () { copy(code, "Code"); };
+  })();
+</script>
+</body>
+</html>
